@@ -23,6 +23,9 @@
   function pickBackdropScene(station) {
     if (!station) return 'core';
     var n = station.name || '';
+    if (n.indexOf('富源里') !== -1 || n.indexOf('小白羊') !== -1) {
+      return 'fuyuanli';
+    }
     if (
       n.indexOf('麋鹿苑') !== -1 ||
       n.indexOf('敬老院') !== -1 ||
@@ -51,9 +54,12 @@
 
   // 根据当前站点返回真实的北京亦庄/大兴蓝底悬臂指路牌内容
   function getRoadGantryText(station) {
-    if (!station) return { main: '↑ 荣华中路 · 宏达中路', sub: '→ 开发区管委会 · 亦庄体育中心' };
+    if (!station) return { main: '↑ 西环北路 · 贵园南里', sub: '← 星岛商务中心 · → 富源里小区' };
     var n = station.name || '';
     var z = station.zone || '';
+    if (n.indexOf('富源里') !== -1 || n.indexOf('小白羊') !== -1) {
+      return { main: '↑ 西环北路 · 贵园南里', sub: '← 星岛商务中心 · → 富源里小区' };
+    }
     if (z === 'tech' || n.indexOf('中芯') !== -1 || n.indexOf('宏达') !== -1 || n.indexOf('运成') !== -1) {
       return { main: '↑ 宏达中路 · 中芯国际', sub: '→ 经开创业园 · 亦庄自动驾驶示范区' };
     }
@@ -79,17 +85,18 @@
     this.height = 420;
     this.dpr = 1;
 
-    // 预加载 4 张北京亦庄专属实景全景图
+    // 预加载 5 张北京亦庄专属实景全景图（含逐站精绘的富源里小区站！）
     this.images = {
       coreDay: this._loadImage('img/bg_yizhuang_core_day.jpg'),
       coreNight: this._loadImage('img/bg_yizhuang_core_night.jpg'),
       techDay: this._loadImage('img/bg_yizhuang_tech_day.jpg'),
-      parkDay: this._loadImage('img/bg_nanhaizi_park_day.jpg')
+      parkDay: this._loadImage('img/bg_nanhaizi_park_day.jpg'),
+      fuyuanliDay: this._loadImage('img/bg_fuyuanli_day.jpg')
     };
 
     // 平滑切换景别的状态
-    this.activeScene = 'core';
-    this.prevScene = 'core';
+    this.activeScene = 'fuyuanli';
+    this.prevScene = 'fuyuanli';
     this.sceneBlend = 1.0;
 
     // 预生成固定星星、雨滴
@@ -289,6 +296,9 @@
   };
 
   WorldRenderer.prototype._getImageForScene = function (sceneName, isNight) {
+    if (sceneName === 'fuyuanli') {
+      return this.images.fuyuanliDay;
+    }
     if (sceneName === 'core') {
       return isNight ? this.images.coreNight : this.images.coreDay;
     }
