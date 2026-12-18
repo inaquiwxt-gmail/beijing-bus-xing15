@@ -19,6 +19,8 @@ html, body {
   height: 100%;
   position: fixed;
   top: 0;
+  right: 0;
+  bottom: 0;
   left: 0;
   overflow: hidden;
   background: #0b0f16;
@@ -37,25 +39,9 @@ button {
   touch-action: manipulation;
 }
 
-/* ==================== 竖屏提示 ==================== */
+/* ==================== 竖屏提示（已原生适配手机竖屏，不再弹窗阻挡） ==================== */
 .portrait-notice {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 950;
-  background: rgba(8, 12, 20, 0.94);
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-@media screen and (orientation: portrait) and (max-width: 900px) {
-  .portrait-notice:not(.dismissed) {
-    display: flex;
-  }
+  display: none !important;
 }
 
 .portrait-card {
@@ -1595,8 +1581,765 @@ body.hide-kbd .kbd-tag {
   line-height: 1.5;
 }
 
-/* ==================== iPad mini 2 (1024×768) 及紧凑横屏优化 ==================== */
-@media screen and (max-height: 780px), screen and (max-width: 1080px) {
+/* ==================== 手机横屏专属紧凑驾驶舱 (如 iPhone 844×390 / 667×375) ==================== */
+@media screen and (orientation: landscape) and (max-height: 540px) {
+  .ignition-card {
+    max-width: 470px;
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+  .ignition-top-strip {
+    margin-bottom: 10px;
+  }
+  .ignition-route-row {
+    padding: 9px 12px;
+    margin-bottom: 12px;
+  }
+  .ignition-line-num {
+    font-size: 20px;
+    padding: 6px 11px;
+    margin-right: 12px;
+  }
+  .ignition-terminals {
+    font-size: 15px;
+  }
+  .start-bus-btn {
+    padding: 10px 14px;
+  }
+  .start-key-icon {
+    font-size: 24px;
+    margin-right: 10px;
+  }
+  .start-btn-text strong {
+    font-size: 16px;
+  }
+  .ignition-tips {
+    display: none;
+  }
+
+  .overhead-bar {
+    height: 38px;
+    padding: 2px 6px;
+    padding-left: max(6px, env(safe-area-inset-left));
+    padding-right: max(6px, env(safe-area-inset-right));
+  }
+  .top-chip {
+    height: 26px;
+    padding: 0 7px;
+    margin-right: 4px;
+    font-size: 11px;
+    border-radius: 7px;
+  }
+  .chip-line {
+    font-size: 11.5px;
+    margin-right: 3px;
+  }
+  .chip-action {
+    font-size: 9.5px;
+    padding: 1px 4px;
+  }
+  .kbd-chip {
+    display: none;
+  }
+  .led-board-housing {
+    margin: 0 6px;
+    padding: 1px 4px;
+  }
+  .led-top-row {
+    font-size: 9px;
+    line-height: 1.1;
+  }
+  .led-main-text {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .interior-mirror-wrap {
+    width: 78px;
+    height: 30px;
+  }
+  .mirror-label {
+    display: none;
+  }
+
+  .windshield-stage {
+    min-height: 100px;
+  }
+  .hud-next-stop {
+    top: 6px;
+    left: 62px;
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+  .toast-banner {
+    bottom: 6px;
+    font-size: 11px;
+    padding: 3px 10px;
+  }
+  .ic-card-reader {
+    right: 92px;
+    bottom: 4px;
+    width: 68px;
+    padding: 3px 4px;
+    border-width: 1.5px;
+    border-radius: 7px;
+  }
+  .ic-header {
+    font-size: 7px;
+    margin-bottom: 2px;
+  }
+  .ic-screen {
+    padding: 2px;
+    margin-bottom: 2px;
+  }
+  .ic-line1 {
+    font-size: 9.5px;
+  }
+  .ic-line2 {
+    display: none;
+  }
+  .ic-nfc-zone {
+    padding: 2px;
+  }
+  .ic-nfc-wave {
+    display: none;
+  }
+  .ic-nfc-txt {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+
+  .dashboard {
+    height: 184px;
+    padding: 4px 6px;
+    padding-left: max(6px, env(safe-area-inset-left));
+    padding-right: max(6px, env(safe-area-inset-right));
+    border-top-width: 3px;
+  }
+  .dash-left {
+    width: 31%;
+    padding-right: 5px;
+  }
+  .dash-center {
+    width: 36%;
+    padding: 0 4px;
+  }
+  .dash-right {
+    width: 33%;
+    padding-left: 5px;
+  }
+
+  .announcer-unit {
+    padding: 4px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+  }
+  .announcer-header {
+    display: none;
+  }
+  .ann-btn {
+    height: 29px;
+    margin: 2px;
+    width: calc(50% - 4px);
+    font-size: 10.5px;
+    border-radius: 6px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  }
+  .ann-btn .btn-ico {
+    font-size: 12px;
+    margin-right: 3px;
+  }
+
+  .switch-bank {
+    padding: 4px;
+    border-radius: 8px;
+  }
+  .switch-row + .switch-row {
+    margin-top: 4px;
+  }
+  .rocker-btn {
+    margin: 0 2px;
+    padding: 2px 1px;
+    border-radius: 7px;
+    box-shadow: 0 2px 0 #090c11;
+  }
+  .rocker-btn .led-bar {
+    width: 14px;
+    height: 3px;
+    margin-bottom: 1px;
+  }
+  .rocker-btn .rk-ico {
+    font-size: 12px;
+  }
+  .rocker-btn .rk-lbl {
+    font-size: 9px;
+    margin-top: 1px;
+  }
+
+  .cluster-cowl {
+    padding: 2px 4px;
+    margin-bottom: 3px;
+    border-radius: 10px 10px 6px 6px;
+  }
+  .cluster-lcd {
+    padding: 2px 5px 3px;
+    border-radius: 7px;
+  }
+  .telltales {
+    padding-bottom: 2px;
+    margin-bottom: 2px;
+  }
+  .tt {
+    font-size: 8.5px;
+    padding: 0 2px;
+  }
+  .tt-turn {
+    font-size: 10px;
+  }
+  .speed-num {
+    font-size: 19px;
+  }
+  .speed-unit {
+    font-size: 8px;
+    margin-top: 0;
+  }
+  .gear-readout-row {
+    margin-bottom: 2px;
+  }
+  .cluster-gear {
+    width: 19px;
+    height: 17px;
+    line-height: 15px;
+    font-size: 11px;
+  }
+  .cluster-ev-tag,
+  .air-bar-wrap,
+  .cluster-right-box {
+    font-size: 8.5px;
+  }
+  .stat-line {
+    line-height: 1.25;
+  }
+
+  .wheel-container,
+  .steering-wheel {
+    width: 108px;
+    height: 108px;
+  }
+  .wheel-horn-hub {
+    width: 38px;
+    height: 38px;
+    margin-left: -19px;
+    margin-top: -19px;
+  }
+  .crrc-logo {
+    font-size: 8.5px;
+  }
+  .hub-sub {
+    display: none;
+  }
+  .steer-assist-btn {
+    width: 38px;
+    height: 62px;
+    border-radius: 10px;
+  }
+  .sa-arrow {
+    font-size: 18px;
+  }
+  .sa-txt {
+    font-size: 9.5px;
+    margin-top: 1px;
+  }
+
+  .door-panel {
+    margin: 0 -2px 4px;
+  }
+  .door-btn {
+    height: 48px;
+    margin: 0 2px;
+    padding: 3px 4px;
+    border-radius: 8px;
+  }
+  .door-name {
+    font-size: 10.5px;
+  }
+  .door-lamp {
+    width: 7px;
+    height: 7px;
+    margin-right: 4px;
+  }
+  .door-graphic {
+    width: 38px;
+    height: 14px;
+    border-width: 1.5px;
+  }
+  .dg-leaf {
+    width: 15px;
+  }
+  .door-status {
+    font-size: 8.5px;
+  }
+
+  .gear-cruise-row {
+    height: 30px;
+    margin-bottom: 4px;
+  }
+  .gear-buttons {
+    padding: 2px;
+    margin-right: 4px;
+  }
+  .gear-btn {
+    font-size: 11.5px;
+  }
+  .gear-btn small {
+    display: none;
+  }
+  .cruise-btn {
+    font-size: 10.5px;
+    padding: 0 4px;
+  }
+
+  .pedals-row {
+    margin: 0 -2px;
+  }
+  .pedal-btn {
+    margin: 0 2px;
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .pedal-grip {
+    height: 8px;
+    margin-bottom: 4px;
+  }
+  .pedal-title {
+    font-size: 12px;
+  }
+  .pedal-sub {
+    display: none;
+  }
+
+  .kbd-tag {
+    display: none !important;
+  }
+  .station-pill {
+    width: calc(33.333% - 6px);
+    margin: 3px;
+    padding: 6px;
+    font-size: 11px;
+  }
+}
+
+/* ==================== 手机竖屏专属原生布局 (如 iPhone 390×844 / 375×667) ==================== */
+@media screen and (orientation: portrait) and (max-width: 767px) {
+  .ignition-card {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+  .ignition-top-strip {
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .model-tag {
+    margin-top: 4px;
+    font-size: 11px;
+  }
+  .ignition-route-row {
+    padding: 10px 12px;
+    margin-bottom: 16px;
+  }
+  .ignition-line-num {
+    font-size: 20px;
+    padding: 8px 11px;
+    margin-right: 10px;
+  }
+  .ignition-terminals {
+    font-size: 16px;
+  }
+  .ignition-sub {
+    font-size: 11px;
+  }
+  .start-bus-btn {
+    padding: 13px 16px;
+  }
+  .start-key-icon {
+    font-size: 26px;
+    margin-right: 10px;
+  }
+  .start-btn-text strong {
+    font-size: 18px;
+  }
+  .ignition-tips {
+    font-size: 11px;
+  }
+
+  /* 顶部双行：第一行控制按钮+车内镜，第二行通栏LED报站屏 */
+  .overhead-bar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 5px 8px 6px;
+    padding-top: max(5px, env(safe-area-inset-top));
+  }
+  .overhead-left {
+    order: 1;
+    flex: 1;
+  }
+  .top-chip {
+    height: 29px;
+    padding: 0 7px;
+    margin-right: 5px;
+    font-size: 11.5px;
+    border-radius: 8px;
+  }
+  .chip-line {
+    font-size: 12px;
+    margin-right: 4px;
+  }
+  .chip-action {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+  .kbd-chip {
+    display: none;
+  }
+  .interior-mirror-wrap {
+    order: 2;
+    width: 78px;
+    height: 30px;
+  }
+  .mirror-stalk,
+  .mirror-label {
+    display: none;
+  }
+  .led-board-housing {
+    order: 3;
+    flex: none;
+    width: 100%;
+    max-width: none;
+    margin: 5px 0 0;
+    padding: 2px 5px;
+  }
+  .led-top-row {
+    font-size: 10px;
+  }
+  .led-main-text {
+    font-size: 12.5px;
+  }
+
+  /* 前挡风玻璃占竖屏上部黄金比例，同时确保整套仪表台在单屏内零滚动完整显示 */
+  .windshield-stage {
+    flex: none;
+    height: 27%;
+    min-height: 162px;
+    max-height: 222px;
+  }
+  .hud-next-stop {
+    top: 7px;
+    left: 48px;
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+  .toast-banner {
+    bottom: 7px;
+    font-size: 11px;
+    padding: 4px 11px;
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ic-card-reader {
+    right: 64px;
+    bottom: 5px;
+    width: 74px;
+    padding: 3px 3px;
+    border-width: 1.5px;
+    border-radius: 7px;
+  }
+  .ic-header {
+    font-size: 6.5px;
+    letter-spacing: -0.35px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+  .ic-screen {
+    padding: 2px;
+    margin-bottom: 2px;
+  }
+  .ic-line1 {
+    font-size: 9.5px;
+  }
+  .ic-line2 {
+    font-size: 7.8px;
+  }
+  .ic-nfc-zone {
+    padding: 2px 3px;
+  }
+  .ic-nfc-wave {
+    display: none;
+  }
+  .ic-nfc-txt {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+
+  /* 仪表台自动重排为竖向 3 段：单屏内全部展示，小屏保底可滚动 */
+  .dashboard {
+    flex: 1;
+    height: auto;
+    flex-direction: column;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 5px 8px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    border-top-width: 3px;
+  }
+  .dash-col {
+    width: 100%;
+    padding: 0;
+  }
+  .dash-center {
+    order: 1;
+    margin-bottom: 5px;
+  }
+  .dash-right {
+    order: 2;
+    margin-bottom: 5px;
+  }
+  .dash-left {
+    order: 3;
+  }
+
+  /* 第 1 段：液晶仪表盘 + 方向盘 */
+  .cluster-cowl {
+    padding: 3px 5px;
+    margin-bottom: 4px;
+    border-radius: 11px 11px 7px 7px;
+  }
+  .cluster-lcd {
+    padding: 3px 6px;
+  }
+  .telltales {
+    padding-bottom: 2px;
+    margin-bottom: 2px;
+  }
+  .tt {
+    font-size: 9px;
+    padding: 0 3px;
+  }
+  .speed-num {
+    font-size: 22px;
+  }
+  .cluster-gear {
+    width: 21px;
+    height: 19px;
+    line-height: 17px;
+    font-size: 12.5px;
+  }
+  .cluster-right-box {
+    font-size: 9px;
+  }
+  .stat-line {
+    line-height: 1.3;
+  }
+
+  .steering-area {
+    flex: none;
+    justify-content: center;
+    padding: 1px 0;
+  }
+  .wheel-container,
+  .steering-wheel {
+    width: 112px;
+    height: 112px;
+    margin: 0 14px;
+  }
+  .wheel-horn-hub {
+    width: 40px;
+    height: 40px;
+    margin-left: -20px;
+    margin-top: -20px;
+  }
+  .crrc-logo {
+    font-size: 9px;
+  }
+  .hub-sub {
+    font-size: 7px;
+  }
+  .steer-assist-btn {
+    width: 66px;
+    height: 66px;
+    border-radius: 12px;
+  }
+  .sa-arrow {
+    font-size: 20px;
+  }
+  .sa-txt {
+    font-size: 10.5px;
+  }
+
+  /* 第 2 段：车门 + 档位巡航 + 大油门刹车 */
+  .door-panel {
+    margin: 0 -3px 5px;
+  }
+  .door-btn {
+    height: 44px;
+    margin: 0 3px;
+    padding: 3px 8px;
+    flex-direction: row;
+    border-radius: 10px;
+  }
+  .door-top-bar {
+    width: auto;
+    justify-content: flex-start;
+  }
+  .door-name {
+    font-size: 12px;
+  }
+  .door-graphic {
+    width: 34px;
+    height: 17px;
+  }
+  .dg-leaf {
+    width: 13px;
+  }
+  .door-status {
+    display: none;
+  }
+
+  .gear-cruise-row {
+    height: 34px;
+    margin-bottom: 5px;
+  }
+  .gear-btn {
+    font-size: 13px;
+  }
+  .gear-btn small {
+    font-size: 8px;
+  }
+  .cruise-btn {
+    font-size: 11.5px;
+  }
+
+  .pedals-row {
+    flex: none;
+    height: 58px;
+    margin: 0 -3px;
+  }
+  .pedal-btn {
+    margin: 0 3px;
+    padding: 4px;
+    border-radius: 11px;
+  }
+  .pedal-grip {
+    height: 8px;
+    margin-bottom: 3px;
+  }
+  .pedal-title {
+    font-size: 13.5px;
+  }
+  .pedal-sub {
+    font-size: 9px;
+    margin-top: 1px;
+  }
+
+  /* 第 3 段：1×4 报站条 + 1×6 灯光雨刷喇叭条 */
+  .announcer-unit {
+    padding: 4px;
+    margin-bottom: 5px;
+    border-radius: 9px;
+  }
+  .announcer-header {
+    display: none;
+  }
+  .announcer-grid {
+    margin: -2px;
+  }
+  .ann-btn {
+    width: calc(25% - 4px);
+    margin: 2px;
+    height: 36px;
+    flex-direction: column;
+    font-size: 10px;
+    border-radius: 7px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  }
+  .ann-btn .btn-ico {
+    font-size: 13px;
+    margin-right: 0;
+    margin-bottom: 0;
+  }
+
+  .switch-bank {
+    flex: none;
+    flex-direction: row;
+    padding: 3px;
+    border-radius: 9px;
+  }
+  .switch-row {
+    flex: 1;
+    margin: 0;
+  }
+  .switch-row + .switch-row {
+    margin-top: 0;
+    margin-left: 3px;
+  }
+  .rocker-btn {
+    height: 43px;
+    margin: 0 1.5px;
+    padding: 2px 1px;
+    border-radius: 7px;
+  }
+  .rocker-btn .led-bar {
+    width: 14px;
+    height: 3px;
+    margin-bottom: 1px;
+  }
+  .rocker-btn .rk-ico {
+    font-size: 13px;
+  }
+  .rocker-btn .rk-lbl {
+    font-size: 9px;
+  }
+
+  .kbd-tag {
+    display: none !important;
+  }
+
+  /* 弹窗两列站点，名字完整显示 */
+  .modal-sheet {
+    max-height: 90%;
+  }
+  .modal-header {
+    padding: 11px 14px;
+  }
+  .modal-header h3 {
+    font-size: 15px;
+  }
+  .modal-toolbar {
+    padding: 8px 12px;
+  }
+  .station-list-grid {
+    padding: 8px 10px;
+  }
+  .station-pill {
+    width: calc(50% - 6px);
+    margin: 3px;
+    padding: 8px 7px;
+    font-size: 12px;
+  }
+  .modal-footer {
+    display: none;
+  }
+}
+
+/* 粗略触控设备默认不显示电脑键帽 */
+@media (pointer: coarse) {
+  .kbd-tag {
+    display: none;
+  }
+}
+
+/* ==================== 紧凑平板横屏 (iPad mini 2 1024×768) ==================== */
+@media screen and (orientation: landscape) and (min-height: 541px) and (max-height: 780px),
+       screen and (orientation: landscape) and (min-height: 541px) and (max-width: 1080px) {
   .overhead-bar {
     height: 54px;
     padding: 3px 8px;
@@ -1668,7 +2411,7 @@ body.hide-kbd .kbd-tag {
   }
 }
 
-@media screen and (max-height: 640px) {
+@media screen and (orientation: landscape) and (min-height: 541px) and (max-height: 640px) {
   .dashboard {
     height: 268px;
   }

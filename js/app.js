@@ -1429,8 +1429,10 @@
       updateEnvButtons();
     });
 
-    // 电脑端默认显示键位提示徽章，纯触屏 iPad mini 2 默认隐藏（点击“⌨️ 键位”随时切换）
-    var isTouchOnly = 'ontouchstart' in global && global.innerWidth <= 1024;
+    // 电脑端默认显示键位提示徽章，触屏手机与 iPad 默认隐藏（点击“⌨️ 键位”随时切换）
+    var isTouchOnly =
+      ('ontouchstart' in global || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0)) &&
+      global.innerWidth <= 1024;
     if (isTouchOnly) {
       document.body.classList.add('hide-kbd');
     } else if (els.kbdToggleBtn) {
@@ -1547,16 +1549,23 @@
 
     setupKeyboardControls();
 
-    // 视口变化（旋转 iPad 或缩放窗口）实时重算 Canvas 分辨率
+    // 视口变化（旋转手机/iPad 或手机地址栏收起）实时重算 Canvas 分辨率
     var resizeTimer = null;
     function onResize() {
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
         if (world) world.resize();
-      }, 100);
+      }, 120);
     }
     global.addEventListener('resize', onResize);
-    global.addEventListener('orientationchange', onResize);
+    global.addEventListener('orientationchange', function () {
+      setTimeout(function () {
+        if (world) world.resize();
+      }, 240);
+    });
+    if (global.visualViewport && global.visualViewport.addEventListener) {
+      global.visualViewport.addEventListener('resize', onResize);
+    }
 
     updateAllUI();
     global.requestAnimationFrame(tick);

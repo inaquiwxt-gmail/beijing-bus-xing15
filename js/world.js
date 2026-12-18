@@ -654,9 +654,10 @@
     var y = horizonY + p * (h - horizonY);
     var cx = vanishX + (roadBotCenter - vanishX) * p + Math.sin(p * Math.PI) * curveShift * (1 - p);
     var rw = roadTopW + (roadBotW - roadTopW) * p;
-    var scale = 0.14 + p * 1.16;
+    var mobileScaleBoost = w < 520 ? 0.68 : (h < 220 ? 0.68 : 1.0);
+    var scale = (0.14 + p * 1.12) * mobileScaleBoost;
 
-    var baseX = cx + rw * 0.50;
+    var baseX = cx + rw * (w < 520 ? 0.30 : 0.48);
 
     // 黄色站台停车标线
     ctx.fillStyle = dist < 24 ? 'rgba(250, 204, 21, 0.72)' : 'rgba(250, 204, 21, 0.45)';
@@ -916,13 +917,15 @@
     ctx.restore();
   };
 
-  // 右前门真实透视玻璃门
+  // 右前门真实透视玻璃门（自动按手机/平板尺寸比例缩放）
   WorldRenderer.prototype._drawFrontGlassDoor = function (ctx, w, h, state) {
     var openP = state.frontDoorProgress;
-    var doorZoneW = Math.min(110, w * 0.125);
-    var dx = w - doorZoneW - 14;
-    var dy = 24;
-    var dh = h - 24;
+    var isCompactW = w < 520;
+    var rightPad = isCompactW ? 8 : 14;
+    var doorZoneW = isCompactW ? Math.round(w * 0.14) : Math.min(110, Math.round(w * 0.125));
+    var dx = w - doorZoneW - rightPad;
+    var dy = isCompactW || h < 220 ? 16 : 24;
+    var dh = h - dy;
 
     ctx.strokeStyle = '#1e2530';
     ctx.lineWidth = 4;
@@ -958,33 +961,36 @@
     ctx.fill();
   };
 
-  // 左右黑色 A 柱 + 北京公交经典“大兔耳”双侧外后视镜
+  // 左右黑色 A 柱 + 北京公交经典“大兔耳”双侧外后视镜（针对手机横竖屏智能缩尺寸）
   WorldRenderer.prototype._drawCabFrameAndWingMirrors = function (ctx, w, h, state) {
-    var pillarW = Math.max(18, w * 0.022);
+    var isCompactW = w < 520;
+    var isCompactH = h < 230;
+    var pillarW = isCompactW ? 10 : Math.max(16, Math.round(w * 0.020));
+    var rightPillarW = isCompactW ? 8 : 14;
     var pGradL = ctx.createLinearGradient(0, 0, pillarW, 0);
     pGradL.addColorStop(0, '#0f141c');
     pGradL.addColorStop(1, '#263040');
     ctx.fillStyle = pGradL;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(pillarW + 10, 0);
+    ctx.lineTo(pillarW + (isCompactW ? 5 : 10), 0);
     ctx.lineTo(pillarW, h);
     ctx.lineTo(0, h);
     ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = '#151c27';
-    ctx.fillRect(w - 14, 0, 14, h);
+    ctx.fillRect(w - rightPillarW, 0, rightPillarW, h);
 
     ctx.fillStyle = 'rgba(12, 17, 25, 0.76)';
-    ctx.fillRect(0, 0, w, 14);
+    ctx.fillRect(0, 0, w, isCompactH ? 9 : 14);
 
-    var mw = Math.min(72, Math.max(52, w * 0.068));
-    var mh = Math.min(118, Math.max(82, h * 0.30));
-    var my = Math.round(h * 0.18);
+    var mw = isCompactW ? Math.max(30, Math.round(w * 0.085)) : Math.min(72, Math.max(42, Math.round(w * 0.064)));
+    var mh = isCompactH ? Math.max(46, Math.round(h * 0.38)) : Math.min(116, Math.max(58, Math.round(h * 0.30)));
+    var my = Math.round(h * (isCompactH ? 0.14 : 0.18));
 
     // 左侧“大兔耳”后视镜
-    var lx = 10;
+    var lx = isCompactW ? 5 : 10;
     ctx.strokeStyle = '#1e2633';
     ctx.lineWidth = 5;
     ctx.beginPath();
@@ -1028,7 +1034,7 @@
     }
 
     // 右侧“大兔耳”后视镜
-    var rx = w - mw - 10;
+    var rx = w - mw - (isCompactW ? 5 : 10);
     ctx.strokeStyle = '#1e2633';
     ctx.lineWidth = 5;
     ctx.beginPath();
