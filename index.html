@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="兴15路公交">
+  <title>北京兴15路公交车模拟驾驶舱 · 兴顺达中车电动</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 横屏提示（竖屏时出现，仍可点继续） -->
+  <div id="portraitNotice" class="portrait-notice">
+    <div class="portrait-card">
+      <div class="portrait-icon">🚌🔄</div>
+      <h2>请横屏握持 iPad</h2>
+      <p>横屏可以完整看到兴15路驾驶室、方向盘和报站屏哦！</p>
+      <button type="button" id="dismissPortraitBtn" class="btn-secondary">先这样看看</button>
+    </div>
+  </div>
+
+  <!-- 通电启动欢迎遮罩（解锁 iOS 12 音频和语音合成的关键手势） -->
+  <div id="ignitionOverlay" class="ignition-overlay">
+    <div class="ignition-card">
+      <div class="ignition-top-strip">
+        <span class="xsd-badge">北京兴顺达</span>
+        <span class="model-tag">中车电动 TEG6106BEV28 · 纯电动</span>
+      </div>
+      <div class="ignition-route-row">
+        <div class="ignition-line-num">兴15路</div>
+        <div class="ignition-route-meta">
+          <div class="ignition-terminals">黄村火车站 ⇄ 中芯国际</div>
+          <div class="ignition-sub">分段计价 · 上车请刷卡 · 下车请刷卡 · 京A·08615D</div>
+        </div>
+      </div>
+      <button type="button" id="startBusBtn" class="start-bus-btn">
+        <span class="start-key-icon">🔑</span>
+        <span class="start-btn-text">
+          <strong>启动兴15路公交车</strong>
+          <small>点击通电自检 · 开启广播级女声报站与车载音效</small>
+        </span>
+      </button>
+      <div class="ignition-tips">
+        <span>电脑键盘：W/↑油门 · 空格刹车 · A/D转向 · F喇叭 · 1/2车门 · 3刷卡</span>
+        <span>·</span>
+        <span>iPad mini 2 支持多点触控直接转方向盘</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主驾驶室容器（锁定 100% 视口，杜绝 iOS 12 橡皮筋滚动） -->
+  <div id="cockpit" class="cockpit">
+    <!-- 1. 顶部横梁：功能按钮 + 北京公交经典红字LED走字屏 + 车内全景后视镜 -->
+    <header class="overhead-bar">
+      <div class="overhead-left">
+        <button type="button" id="routeModalBtn" class="top-chip route-chip" title="选择站点或切换方向">
+          <span class="chip-line">兴15路</span>
+          <span class="chip-action">选站 ▾</span>
+        </button>
+        <button type="button" id="dayNightBtn" class="top-chip icon-chip" title="切换白天/夜晚">☀️ 白天</button>
+        <button type="button" id="weatherBtn" class="top-chip icon-chip" title="切换晴天/下雨 (U)">🌤 晴天</button>
+        <button type="button" id="kbdToggleBtn" class="top-chip icon-chip kbd-chip" title="显示或隐藏键盘按键提示">⌨️ 键位</button>
+        <button type="button" id="muteBtn" class="top-chip icon-chip" title="声音开关 (M)">🔊</button>
+      </div>
+
+      <!-- 经典北京公交车顶红橙色 LED 点阵电子报站屏 -->
+      <div class="led-board-housing" id="ledBoardBtn" title="点击播报当前站点">
+        <div class="led-board-screen">
+          <div class="led-top-row">
+            <span class="led-route-tag">兴15路</span>
+            <span id="ledDirectionText" class="led-direction">黄村火车站 ⟶ 中芯国际</span>
+            <span id="ledStopCounter" class="led-counter">1/48</span>
+          </div>
+          <div id="ledMainText" class="led-main-text">欢迎乘坐兴顺达兴15路 · 下一站：站前环岛东</div>
+        </div>
+      </div>
+
+      <!-- 车内全景后视镜（实时显示蓝色座椅、黄扶手、乘客和后门开合） -->
+      <div class="interior-mirror-wrap">
+        <div class="mirror-stalk"></div>
+        <div class="interior-mirror-frame">
+          <canvas id="mirrorCanvas"></canvas>
+          <span class="mirror-label">车内镜</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. 前挡风玻璃主视野区 -->
+    <main class="windshield-stage">
+      <canvas id="worldCanvas"></canvas>
+
+      <!-- 左上角轻量化距离牌 -->
+      <div class="hud-next-stop" id="hudNextStop">
+        <span class="hud-dot"></span>
+        <span id="hudNextName">下一站：站前环岛东</span>
+        <span id="hudNextDist" class="hud-dist">220m</span>
+      </div>
+
+      <!-- 顶部中央温和提示条（靠近站台或未关门提醒） -->
+      <div id="toastBanner" class="toast-banner"></div>
+
+      <!-- 右下角真实北京公交一卡通刷卡机（可点击或按 3 体验刷卡“嘀！”） -->
+      <div id="cardReader" class="ic-card-reader" title="点击或按键盘 3 刷北京一卡通">
+        <kbd class="kbd-tag kbd-ic">3</kbd>
+        <div class="ic-header">北京市政交通一卡通</div>
+        <div id="icScreen" class="ic-screen">
+          <div id="icLine1" class="ic-line1">请刷卡</div>
+          <div id="icLine2" class="ic-line2">分段计价</div>
+        </div>
+        <div class="ic-nfc-zone">
+          <span class="ic-nfc-wave">(( 💳 ))</span>
+          <span class="ic-nfc-txt">刷卡区</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3. 中车电动高保真环抱式驾驶仪表台 -->
+    <section class="dashboard">
+      <!-- 左侧副仪表台：兴顺达报站器主机 + 灯光/雨刷/喇叭实体翘板开关 -->
+      <div class="dash-col dash-left">
+        <!-- 兴顺达报站器主机 -->
+        <div class="announcer-unit">
+          <div class="announcer-header">
+            <span class="unit-title">兴顺达自动报站器</span>
+            <span id="announcerStationMini" class="unit-lcd">黄村火车站</span>
+          </div>
+          <div class="announcer-grid">
+            <button type="button" id="btnAnnounceArrive" class="ann-btn ann-blue">
+              <kbd class="kbd-tag">B</kbd>
+              <span class="btn-ico">📢</span>
+              <span class="btn-txt">进站报站</span>
+            </button>
+            <button type="button" id="btnAnnounceDepart" class="ann-btn ann-teal">
+              <kbd class="kbd-tag">V</kbd>
+              <span class="btn-ico">🚌</span>
+              <span class="btn-txt">起步报站</span>
+            </button>
+            <button type="button" id="btnAnnounceSafety" class="ann-btn ann-amber">
+              <kbd class="kbd-tag">J</kbd>
+              <span class="btn-ico">💛</span>
+              <span class="btn-txt">安全提示</span>
+            </button>
+            <button type="button" id="btnNextStation" class="ann-btn ann-purple">
+              <kbd class="kbd-tag">N</kbd>
+              <span class="btn-ico">⏭</span>
+              <span class="btn-txt">下一站</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 实体汽车灯光/雨刷/喇叭翘板开关组 -->
+        <div class="switch-bank">
+          <div class="switch-row">
+            <button type="button" id="btnLeftTurn" class="rocker-btn">
+              <kbd class="kbd-tag">Q</kbd>
+              <span class="led-bar"></span>
+              <span class="rk-ico">◀</span>
+              <span class="rk-lbl">左转</span>
+            </button>
+            <button type="button" id="btnHazard" class="rocker-btn rocker-red">
+              <kbd class="kbd-tag">H</kbd>
+              <span class="led-bar"></span>
+              <span class="rk-ico">▲</span>
+              <span class="rk-lbl">双闪</span>
+            </button>
+            <button type="button" id="btnRightTurn" class="rocker-btn">
+              <kbd class="kbd-tag">E</kbd>
+              <span class="led-bar"></span>
+              <span class="rk-ico">▶</span>
+              <span class="rk-lbl">右转</span>
+            </button>
+          </div>
+          <div class="switch-row">
+            <button type="button" id="btnHeadlights" class="rocker-btn rocker-cyan">
+              <kbd class="kbd-tag">L</kbd>
+              <span class="led-bar"></span>
+              <span class="rk-ico">💡</span>
+              <span class="rk-lbl">大灯</span>
+            </button>
+            <button type="button" id="btnWiper" class="rocker-btn rocker-blue">
+              <kbd class="kbd-tag">K</kbd>
+              <span class="led-bar"></span>
+              <span class="rk-ico">🌧</span>
+              <span id="wiperLabel" class="rk-lbl">雨刷·关</span>
+            </button>
+            <button type="button" id="btnHorn" class="rocker-btn rocker-horn">
+              <kbd class="kbd-tag">F</kbd>
+              <span class="led-bar"></span>
+              <span class="rk-ico">📣</span>
+              <span class="rk-lbl">按喇叭</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中控核心：中车电动全液晶组合仪表盘 + 超大高仿真可旋转方向盘 -->
+      <div class="dash-col dash-center">
+        <!-- 中车电动全液晶仪表盘 -->
+        <div class="cluster-cowl">
+          <div class="cluster-lcd">
+            <!-- 顶部指示灯条 -->
+            <div class="telltales">
+              <span id="ttLeft" class="tt tt-turn">◀</span>
+              <span id="ttBeam" class="tt tt-beam">💡大灯</span>
+              <span id="ttFrontDoor" class="tt tt-door">前门</span>
+              <span id="ttReady" class="tt tt-ready on">READY</span>
+              <span id="ttBrake" class="tt tt-brake">刹车灯</span>
+              <span id="ttRearDoor" class="tt tt-door">后门</span>
+              <span id="ttPark" class="tt tt-park">℗</span>
+              <span id="ttRight" class="tt tt-turn">▶</span>
+            </div>
+            <!-- 主液晶数据区 -->
+            <div class="cluster-body">
+              <div class="cluster-speed-box">
+                <div id="speedValue" class="speed-num">0</div>
+                <div class="speed-unit">km/h</div>
+              </div>
+              <div class="cluster-mid-box">
+                <div class="gear-readout-row">
+                  <span id="clusterGear" class="cluster-gear">D</span>
+                  <span class="cluster-ev-tag">EV 纯电</span>
+                </div>
+                <div class="air-bar-wrap">
+                  <span class="mini-k">气压</span>
+                  <div class="mini-bar"><div id="airBarFill" class="mini-bar-fill"></div></div>
+                  <span id="airValue" class="mini-v">0.80</span>
+                </div>
+              </div>
+              <div class="cluster-right-box">
+                <div class="stat-line"><span>🔋 电量</span><strong id="batteryValue">95%</strong></div>
+                <div class="stat-line"><span>👥 乘客</span><strong id="paxValue">4人</strong></div>
+                <div class="stat-line"><span>🚌 车号</span><strong>1508</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 方向盘操控总成（支持手指直接转轮盘 + 两侧大按钮左右打方向 + A/D或方向键） -->
+        <div class="steering-area">
+          <button type="button" id="btnSteerLeft" class="steer-assist-btn steer-left" aria-label="向左转">
+            <kbd class="kbd-tag">A/←</kbd>
+            <span class="sa-arrow">↺</span>
+            <span class="sa-txt">左打</span>
+          </button>
+
+          <div id="wheelContainer" class="wheel-container">
+            <div id="steeringWheel" class="steering-wheel">
+              <!-- 高精度中车电动四辐公交车方向盘 SVG -->
+              <svg viewBox="0 0 220 220" class="wheel-svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3a4250"/>
+                    <stop offset="45%" stop-color="#191e26"/>
+                    <stop offset="100%" stop-color="#0d1016"/>
+                  </linearGradient>
+                  <linearGradient id="spokeMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#64748b"/>
+                    <stop offset="50%" stop-color="#334155"/>
+                    <stop offset="100%" stop-color="#1e293b"/>
+                  </linearGradient>
+                  <radialGradient id="hubGrad" cx="40%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#3b4556"/>
+                    <stop offset="100%" stop-color="#141922"/>
+                  </radialGradient>
+                </defs>
+                <!-- 外轮圈阴影 -->
+                <circle cx="110" cy="110" r="96" fill="none" stroke="#080b10" stroke-width="24"/>
+                <!-- 真皮外轮圈 -->
+                <circle cx="110" cy="110" r="96" fill="none" stroke="url(#rimGrad)" stroke-width="20"/>
+                <!-- 外圈高光线 -->
+                <circle cx="110" cy="110" r="102" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+                <!-- 顶部红色回正定位环（让4岁半宝宝一眼看懂方向盘正不正！） -->
+                <path d="M 103 14 A 96 96 0 0 1 117 14" fill="none" stroke="#ef4444" stroke-width="18"/>
+                <!-- 左右手握防滑凸起纹理 -->
+                <path d="M 22 72 A 96 96 0 0 0 22 148" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="22" stroke-dasharray="3 4"/>
+                <path d="M 198 72 A 96 96 0 0 1 198 148" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="22" stroke-dasharray="3 4"/>
+                <!-- 四辐粗壮公交车辐条 -->
+                <path d="M 24 102 L 80 100 L 80 120 L 24 118 Z" fill="url(#spokeMetal)"/>
+                <path d="M 196 102 L 140 100 L 140 120 L 196 118 Z" fill="url(#spokeMetal)"/>
+                <path d="M 76 135 L 54 192 L 72 197 L 94 142 Z" fill="url(#spokeMetal)"/>
+                <path d="M 144 135 L 166 192 L 148 197 L 126 142 Z" fill="url(#spokeMetal)"/>
+                <!-- 中央气囊/喇叭盖 -->
+                <circle cx="110" cy="110" r="42" fill="url(#hubGrad)" stroke="#475569" stroke-width="2.5"/>
+                <circle cx="110" cy="110" r="35" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+              </svg>
+              <!-- 中心可按压喇叭圆盘（宝宝最喜欢直接拍方向盘中间按喇叭！） -->
+              <button type="button" id="wheelHornHub" class="wheel-horn-hub" title="按下鸣笛">
+                <span class="crrc-logo">CRRC</span>
+                <span class="hub-sub">中车 · 喇叭</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" id="btnSteerRight" class="steer-assist-btn steer-right" aria-label="向右转">
+            <kbd class="kbd-tag">D/→</kbd>
+            <span class="sa-arrow">↻</span>
+            <span class="sa-txt">右打</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 右侧主控台：经典红绿气动车门开关 + 电子档位 + 自动巡航 + 油门刹车 -->
+      <div class="dash-col dash-right">
+        <!-- 经典北京公交红/绿超大车门按键 -->
+        <div class="door-panel">
+          <button type="button" id="btnFrontDoor" class="door-btn door-front">
+            <kbd class="kbd-tag">1</kbd>
+            <div class="door-top-bar">
+              <span class="door-lamp"></span>
+              <span class="door-name">前门 (上车)</span>
+            </div>
+            <div class="door-graphic">
+              <span class="dg-leaf dg-l"></span>
+              <span class="dg-leaf dg-r"></span>
+            </div>
+            <div id="frontDoorStatus" class="door-status">已关闭 · 点我开门</div>
+          </button>
+
+          <button type="button" id="btnRearDoor" class="door-btn door-rear">
+            <kbd class="kbd-tag">2</kbd>
+            <div class="door-top-bar">
+              <span class="door-lamp"></span>
+              <span class="door-name">后门 (下车)</span>
+            </div>
+            <div class="door-graphic">
+              <span class="dg-leaf dg-l"></span>
+              <span class="dg-leaf dg-r"></span>
+            </div>
+            <div id="rearDoorStatus" class="door-status">已关闭 · 点我开门</div>
+          </button>
+        </div>
+
+        <!-- 中车电动按键式电子换挡 D / N / R + 4岁半专属自动巡航 -->
+        <div class="gear-cruise-row">
+          <div class="gear-buttons">
+            <button type="button" class="gear-btn active" data-gear="D">D<small>前进</small></button>
+            <button type="button" class="gear-btn" data-gear="N">N<small>空挡</small></button>
+            <button type="button" class="gear-btn" data-gear="R">R<small>倒车·R</small></button>
+          </div>
+          <button type="button" id="btnCruise" class="cruise-btn" title="开启后自动匀速行驶并自动靠近站台 (C)">
+            <kbd class="kbd-tag">C</kbd>
+            <span class="cr-dot"></span>
+            <span id="cruiseText">自动巡航</span>
+          </button>
+        </div>
+
+        <!-- 大尺寸高仿真刹车/油门踏板 -->
+        <div class="pedals-row">
+          <button type="button" id="btnBrake" class="pedal-btn pedal-brake">
+            <kbd class="kbd-tag kbd-pedal">空格 / S / ↓</kbd>
+            <span class="pedal-grip"></span>
+            <span class="pedal-title">🛑 刹车停靠</span>
+            <span class="pedal-sub">按住刹车 · 亮刹车尾灯</span>
+          </button>
+          <button type="button" id="btnThrottle" class="pedal-btn pedal-gas">
+            <kbd class="kbd-tag kbd-pedal">W / ↑</kbd>
+            <span class="pedal-grip"></span>
+            <span class="pedal-title">⚡ 油门加速</span>
+            <span class="pedal-sub">按住向前开</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 兴15路 站点快速选择与换向弹窗（方便家长切到家门口的站！） -->
+  <div id="routeModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3>🚌 北京兴顺达 · 兴15路 线路与站点</h3>
+          <p id="modalDirSummary">当前方向：黄村火车站 ⟶ 中芯国际（48站）</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="modal-close">✕</button>
+      </div>
+      <div class="modal-toolbar">
+        <button type="button" id="flipDirectionBtn" class="btn-primary">⇄ 切换上下行方向</button>
+        <span class="modal-hint">快捷直达实景地标：</span>
+        <div class="quick-landmarks">
+          <button type="button" class="quick-landmark-btn" data-stop-name="开发区管委会">🏙 亦庄核心·管委会</button>
+          <button type="button" class="quick-landmark-btn" data-stop-name="宏达工业园">🔬 中芯科技园</button>
+          <button type="button" class="quick-landmark-btn" data-stop-name="麋鹿苑路口">🦌 南海子麋鹿苑</button>
+          <button type="button" class="quick-landmark-btn" data-stop-name="亦庄体育中心">🏟 亦庄体育中心</button>
+          <button type="button" class="quick-landmark-btn" data-stop-name="黄村火车站">🚉 黄村火车站</button>
+        </div>
+      </div>
+      <div id="stationListGrid" class="station-list-grid"></div>
+      <div class="modal-footer">
+        <strong>电脑全套键盘控制：</strong>
+        空格/S/↓ 刹车(亮刹车灯) · W/↑ 油门 · A/D或←/→ 转向 · F/回车 喇叭 · 1 前门 · 2 后门 · 3 刷卡 · Q/E 左/右转向灯 · H 双闪 · L 大灯 · K 雨刷 · B 进站报站 · V 起步报站 · J 安全提示 · N 下一站 · C 自动巡航 · R 倒车挡 · G 切挡 · T 日夜 · U 晴雨 · M 静音
+      </div>
+    </div>
+  </div>
+
+  <!-- 按顺序加载经典脚本（非 module，支持直接双击打开及 iPad mini 2 Safari 12） -->
+  <script src="js/route.js"></script>
+  <script src="js/voice_manifest.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

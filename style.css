@@ -1,0 +1,1689 @@
+/* 北京兴15路 中车电动高保真驾驶舱样式
+ * 严格兼容 iPad mini 2 (iOS 12.5.7 Safari 12) 及现代桌面浏览器：
+ * - 不使用 flex gap、不使用 inset / clamp / dvh / backdrop-filter
+ * - 全局禁止长按选中与双击放大，防止 4 岁半小朋友触屏误触
+ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  background: #0b0f16;
+  color: #e6edf6;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+}
+
+/* ==================== 竖屏提示 ==================== */
+.portrait-notice {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 950;
+  background: rgba(8, 12, 20, 0.94);
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+@media screen and (orientation: portrait) and (max-width: 900px) {
+  .portrait-notice:not(.dismissed) {
+    display: flex;
+  }
+}
+
+.portrait-card {
+  background: #172030;
+  border: 1px solid #334563;
+  border-radius: 18px;
+  padding: 28px 24px;
+  text-align: center;
+  max-width: 340px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+.portrait-icon {
+  font-size: 46px;
+  margin-bottom: 12px;
+}
+
+.portrait-card h2 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.portrait-card p {
+  font-size: 14px;
+  color: #9cb0c9;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+/* ==================== 启动钥匙遮罩 ==================== */
+.ignition-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 900;
+  background: radial-gradient(circle at 50% 35%, #192b45 0%, #0a0f18 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  transition: opacity 0.35s ease;
+}
+
+.ignition-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ignition-card {
+  width: 100%;
+  max-width: 560px;
+  background: linear-gradient(180deg, #1b2433 0%, #111722 100%);
+  border: 2px solid #2e405b;
+  border-radius: 22px;
+  padding: 24px 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.ignition-top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.xsd-badge {
+  display: inline-block;
+  background: linear-gradient(90deg, #0d9468 0%, #10b981 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  letter-spacing: 1px;
+}
+
+.model-tag {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.ignition-route-row {
+  display: flex;
+  align-items: center;
+  background: #0c121c;
+  border: 1px solid #26354d;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 22px;
+}
+
+.ignition-line-num {
+  background: #d92626;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+  padding: 10px 16px;
+  border-radius: 10px;
+  margin-right: 16px;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 14px rgba(217, 38, 38, 0.45);
+  white-space: nowrap;
+}
+
+.ignition-terminals {
+  font-size: 20px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 4px;
+}
+
+.ignition-sub {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.start-bus-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 22px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+  border: 2px solid #4ade80;
+  box-shadow: 0 10px 26px rgba(34, 197, 94, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  transition: transform 0.1s ease;
+}
+
+.start-bus-btn:active {
+  transform: scale(0.97);
+}
+
+.start-key-icon {
+  font-size: 32px;
+  margin-right: 14px;
+}
+
+.start-btn-text {
+  text-align: left;
+}
+
+.start-btn-text strong {
+  display: block;
+  font-size: 21px;
+  letter-spacing: 1px;
+}
+
+.start-btn-text small {
+  display: block;
+  font-size: 12px;
+  color: #dcfce7;
+  margin-top: 2px;
+}
+
+.ignition-tips {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: #7c8fa6;
+}
+
+.ignition-tips span {
+  margin: 0 4px;
+}
+
+/* ==================== 主驾驶室框架 ==================== */
+.cockpit {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #0d1118;
+  overflow: hidden;
+}
+
+/* ==================== 1. 顶部横梁 ==================== */
+.overhead-bar {
+  height: 60px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #1b222e 0%, #11161f 100%);
+  border-bottom: 2px solid #2b3545;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  z-index: 20;
+}
+
+.overhead-left {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.top-chip {
+  height: 36px;
+  padding: 0 10px;
+  margin-right: 6px;
+  border-radius: 9px;
+  background: #232d3d;
+  border: 1px solid #394861;
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.top-chip:active {
+  background: #314056;
+  transform: scale(0.96);
+}
+
+.route-chip {
+  background: linear-gradient(180deg, #d92626 0%, #991b1b 100%);
+  border-color: #f87171;
+  color: #ffffff;
+  padding: 0 12px;
+}
+
+.chip-line {
+  font-weight: 800;
+  font-size: 14px;
+  margin-right: 5px;
+}
+
+.chip-action {
+  font-size: 11px;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+/* 北京公交经典车顶 LED 走字报站屏 */
+.led-board-housing {
+  flex: 1;
+  min-width: 0;
+  max-width: 560px;
+  margin: 0 10px;
+  background: #0a0c10;
+  border: 2px solid #374151;
+  border-radius: 8px;
+  padding: 3px 6px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+.led-board-screen {
+  background: radial-gradient(circle, #2a0c08 1px, #120605 1px);
+  background-size: 4px 4px;
+  border-radius: 5px;
+  padding: 2px 8px;
+  overflow: hidden;
+}
+
+.led-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  line-height: 1.25;
+  color: #fbbf24;
+  text-shadow: 0 0 6px rgba(251, 191, 36, 0.7);
+}
+
+.led-route-tag {
+  font-weight: 800;
+  color: #ff4d4d;
+  text-shadow: 0 0 8px rgba(255, 60, 60, 0.85);
+  margin-right: 6px;
+}
+
+.led-direction {
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.led-counter {
+  color: #34d399;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.led-main-text {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ff5533;
+  text-shadow: 0 0 8px rgba(255, 70, 40, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+.led-main-text.arrived {
+  color: #4ade80;
+  text-shadow: 0 0 9px rgba(74, 222, 128, 0.85);
+}
+
+/* 车内全景后视镜 */
+.interior-mirror-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 146px;
+  height: 50px;
+}
+
+.mirror-stalk {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 14px;
+  height: 8px;
+  margin-left: -7px;
+  background: #2b3545;
+  border-radius: 2px;
+}
+
+.interior-mirror-frame {
+  width: 100%;
+  height: 100%;
+  background: #141a24;
+  border: 2px solid #475569;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+}
+
+#mirrorCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mirror-label {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(0, 0, 0, 0.45);
+  padding: 0 4px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* ==================== 2. 前挡风玻璃视野区 ==================== */
+.windshield-stage {
+  position: relative;
+  flex: 1;
+  min-height: 200px;
+  background: #1a2838;
+  overflow: hidden;
+}
+
+#worldCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 左上角下一站距离徽章 */
+.hud-next-stop {
+  position: absolute;
+  top: 18px;
+  left: 96px;
+  background: rgba(12, 19, 30, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 99px;
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f1f5f9;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.hud-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  margin-right: 7px;
+  box-shadow: 0 0 6px #22c55e;
+}
+
+.hud-dot.near {
+  background: #facc15;
+  box-shadow: 0 0 8px #facc15;
+}
+
+.hud-dist {
+  margin-left: 8px;
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+/* 底部中央温和提示胶囊（贴近液晶仪表上方，绝不遮挡左上角距离牌和站牌） */
+.toast-banner {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid #facc15;
+  color: #fef08a;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 6px 16px;
+  border-radius: 99px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  z-index: 15;
+}
+
+.toast-banner.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 右下角真实北京市政交通一卡通刷卡机（避让右侧站牌，紧贴前门黄扶手内侧） */
+.ic-card-reader {
+  position: absolute;
+  right: 176px;
+  bottom: 8px;
+  width: 96px;
+  background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+  border: 2px solid #854d0e;
+  border-radius: 10px;
+  padding: 5px 6px 6px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.ic-card-reader:active,
+.ic-card-reader.beep {
+  transform: scale(0.95);
+}
+
+.ic-header {
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #1e3a8a;
+  text-align: center;
+  margin-bottom: 3px;
+  letter-spacing: -0.2px;
+}
+
+.ic-screen {
+  background: #0f172a;
+  border: 1.5px solid #334155;
+  border-radius: 5px;
+  padding: 4px 3px;
+  text-align: center;
+  margin-bottom: 4px;
+  transition: background 0.15s ease;
+}
+
+.ic-screen.success {
+  background: #064e3b;
+  border-color: #34d399;
+}
+
+.ic-line1 {
+  font-size: 11px;
+  font-weight: 800;
+  color: #38bdf8;
+  line-height: 1.2;
+}
+
+.ic-screen.success .ic-line1 {
+  color: #4ade80;
+}
+
+.ic-line2 {
+  font-size: 9.5px;
+  color: #cbd5e1;
+  margin-top: 1px;
+}
+
+.ic-nfc-zone {
+  background: #1d4ed8;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 3px 4px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ic-nfc-wave {
+  font-size: 10px;
+  margin-right: 3px;
+}
+
+.ic-nfc-txt {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ==================== 3. 中车电动高保真驾驶仪表台 ==================== */
+.dashboard {
+  height: 332px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #27303f 0%, #171d27 16%, #11151d 100%);
+  border-top: 4px solid #3c485c;
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.55);
+  display: flex;
+  padding: 8px 10px 10px;
+  z-index: 25;
+}
+
+.dash-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dash-left {
+  width: 30.5%;
+  padding-right: 8px;
+}
+
+.dash-center {
+  width: 37%;
+  padding: 0 6px;
+  align-items: center;
+}
+
+.dash-right {
+  width: 32.5%;
+  padding-left: 8px;
+}
+
+/* ---------- 左侧副仪表台：报站器 + 翘板开关 ---------- */
+.announcer-unit {
+  background: linear-gradient(180deg, #1d2635 0%, #141a24 100%);
+  border: 1.5px solid #334155;
+  border-radius: 12px;
+  padding: 7px 8px;
+  margin-bottom: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.announcer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.unit-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+}
+
+.unit-lcd {
+  background: #08131d;
+  border: 1px solid #1e3a5f;
+  color: #38bdf8;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  max-width: 145px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.announcer-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -3px;
+}
+
+.ann-btn {
+  width: calc(50% - 6px);
+  margin: 3px;
+  height: 44px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-weight: 700;
+  font-size: 13px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.08s ease;
+}
+
+.ann-btn:active,
+.ann-btn.pressed {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.ann-btn .btn-ico {
+  font-size: 16px;
+  margin-right: 5px;
+}
+
+.ann-blue { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); color: #fff; }
+.ann-teal { background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%); color: #fff; }
+.ann-amber { background: linear-gradient(180deg, #d97706 0%, #b45309 100%); color: #fff; }
+.ann-purple { background: linear-gradient(180deg, #7c3aed 0%, #5b21b6 100%); color: #fff; }
+
+/* 灯光/雨刷/喇叭 实体汽车翘板开关组 */
+.switch-bank {
+  flex: 1;
+  background: #10151e;
+  border: 1.5px solid #2b3648;
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.switch-row {
+  display: flex;
+  flex: 1;
+  margin: 0 -3px;
+}
+
+.switch-row + .switch-row {
+  margin-top: 6px;
+}
+
+.rocker-btn {
+  flex: 1;
+  margin: 0 3px;
+  background: linear-gradient(180deg, #2b3545 0%, #1a212d 100%);
+  border: 1.5px solid #3f4d63;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 4px 2px;
+  box-shadow: 0 3px 0 #090c11, inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.rocker-btn:active,
+.rocker-btn.pressed {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #090c11;
+}
+
+.rocker-btn .led-bar {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: #334155;
+  margin-bottom: 3px;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.rocker-btn .rk-ico {
+  font-size: 16px;
+  line-height: 1.1;
+}
+
+.rocker-btn .rk-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+/* 激活发光态 */
+.rocker-btn.active {
+  border-color: #22c55e;
+  background: linear-gradient(180deg, #1b3a2b 0%, #12261c 100%);
+}
+.rocker-btn.active .led-bar {
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+.rocker-btn.active .rk-ico {
+  color: #4ade80;
+}
+
+.rocker-btn.rocker-red.active {
+  border-color: #ef4444;
+  background: linear-gradient(180deg, #47191d 0%, #2a0f12 100%);
+}
+.rocker-btn.rocker-red.active .led-bar {
+  background: #f87171;
+  box-shadow: 0 0 9px #ef4444;
+}
+.rocker-btn.rocker-red.active .rk-ico {
+  color: #f87171;
+}
+
+.rocker-btn.rocker-cyan.active {
+  border-color: #facc15;
+  background: linear-gradient(180deg, #3e3514 0%, #241f0b 100%);
+}
+.rocker-btn.rocker-cyan.active .led-bar {
+  background: #fde047;
+  box-shadow: 0 0 9px #fde047;
+}
+
+.rocker-btn.rocker-blue.active {
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, #16324a 0%, #0e2030 100%);
+}
+.rocker-btn.rocker-blue.active .led-bar {
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.rocker-btn.rocker-horn {
+  background: linear-gradient(180deg, #4b3817 0%, #2d200c 100%);
+  border-color: #a16207;
+}
+.rocker-btn.rocker-horn.pressed {
+  background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
+  border-color: #fef08a;
+  color: #111;
+}
+.rocker-btn.rocker-horn.pressed .rk-lbl {
+  color: #111;
+}
+.rocker-btn.rocker-horn.pressed .led-bar {
+  background: #fef08a;
+  box-shadow: 0 0 10px #fef08a;
+}
+
+/* ---------- 中控核心：中车电动全液晶组合仪表盘 + 方向盘 ---------- */
+.cluster-cowl {
+  width: 100%;
+  background: linear-gradient(180deg, #0d1117 0%, #1a2230 100%);
+  border: 2px solid #3b475c;
+  border-radius: 16px 16px 10px 10px;
+  padding: 5px 7px;
+  margin-bottom: 6px;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
+}
+
+.cluster-lcd {
+  background: radial-gradient(ellipse at 50% 40%, #0e2238 0%, #07101c 85%);
+  border: 1px solid #1f3c5c;
+  border-radius: 10px;
+  padding: 5px 8px 6px;
+}
+
+.telltales {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+  padding-bottom: 3px;
+  margin-bottom: 5px;
+}
+
+.tt {
+  font-size: 11px;
+  font-weight: 800;
+  color: #29384d;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.tt-turn { font-size: 13px; }
+.tt-turn.on { color: #22c55e; text-shadow: 0 0 8px #22c55e; }
+.tt-beam.on { color: #38bdf8; text-shadow: 0 0 8px #38bdf8; }
+.tt-door.on { color: #f59e0b; background: rgba(245, 158, 11, 0.18); text-shadow: 0 0 6px #f59e0b; }
+.tt-ready.on { color: #4ade80; background: rgba(34, 197, 94, 0.16); font-size: 10px; letter-spacing: 0.5px; }
+.tt-brake.on { color: #ff4d4d; background: rgba(239, 68, 68, 0.25); text-shadow: 0 0 9px #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.55); }
+.tt-park.on { color: #ef4444; text-shadow: 0 0 8px #ef4444; }
+
+.cluster-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cluster-speed-box {
+  width: 30%;
+  text-align: center;
+  border-right: 1px solid rgba(56, 189, 248, 0.15);
+  padding-right: 6px;
+}
+
+.speed-num {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  color: #38bdf8;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-unit {
+  font-size: 10px;
+  color: #7dd3fc;
+  margin-top: 2px;
+}
+
+.cluster-mid-box {
+  width: 38%;
+  padding: 0 8px;
+}
+
+.gear-readout-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.cluster-gear {
+  display: inline-block;
+  width: 26px;
+  height: 24px;
+  line-height: 22px;
+  text-align: center;
+  border-radius: 6px;
+  background: #0f3b2e;
+  border: 1.5px solid #22c55e;
+  color: #4ade80;
+  font-weight: 800;
+  font-size: 15px;
+  margin-right: 6px;
+}
+
+.cluster-gear.gear-r {
+  background: #45161a;
+  border-color: #f87171;
+  color: #fca5a5;
+}
+
+.cluster-gear.gear-n {
+  background: #2b3444;
+  border-color: #94a3b8;
+  color: #e2e8f0;
+}
+
+.cluster-ev-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #34d399;
+}
+
+.air-bar-wrap {
+  display: flex;
+  align-items: center;
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.mini-k { margin-right: 4px; }
+.mini-v { margin-left: 4px; color: #e2e8f0; font-weight: 700; }
+
+.mini-bar {
+  flex: 1;
+  height: 6px;
+  background: #1e293b;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.mini-bar-fill {
+  width: 85%;
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #4ade80);
+  transition: width 0.25s ease;
+}
+
+.cluster-right-box {
+  width: 32%;
+  border-left: 1px solid rgba(56, 189, 248, 0.15);
+  padding-left: 8px;
+  font-size: 10.5px;
+}
+
+.stat-line {
+  display: flex;
+  justify-content: space-between;
+  line-height: 1.45;
+  color: #94a3b8;
+}
+
+.stat-line strong {
+  color: #e2e8f0;
+}
+
+/* 方向盘总成 */
+.steering-area {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.steer-assist-btn {
+  width: 56px;
+  height: 92px;
+  border-radius: 14px;
+  position: relative;
+  background: linear-gradient(180deg, #273244 0%, #18202c 100%);
+  border: 1.5px solid #41516b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #cbd5e1;
+  box-shadow: 0 4px 0 #090c11;
+}
+
+.steer-assist-btn:active,
+.steer-assist-btn.pressed {
+  transform: translateY(2px);
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, #1d4e7a 0%, #12314f 100%);
+  color: #ffffff;
+}
+
+.sa-arrow {
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.sa-txt {
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+.wheel-container {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.steering-wheel {
+  width: 196px;
+  height: 196px;
+  position: relative;
+  will-change: transform;
+  cursor: grab;
+}
+
+.steering-wheel:active {
+  cursor: grabbing;
+}
+
+.wheel-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+}
+
+.wheel-horn-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 68px;
+  margin-left: -34px;
+  margin-top: -34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #3b4659 0%, #171d27 100%);
+  border: 2px solid #64748b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #f8fafc;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.18), 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.wheel-horn-hub:active,
+.wheel-horn-hub.pressed {
+  transform: scale(0.92);
+  border-color: #facc15;
+  background: radial-gradient(circle at 40% 35%, #664d12 0%, #2e2208 100%);
+}
+
+.crrc-logo {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ef4444;
+  text-shadow: 0 0 6px rgba(239, 68, 68, 0.45);
+}
+
+.hub-sub {
+  font-size: 9px;
+  color: #cbd5e1;
+  margin-top: 1px;
+}
+
+/* ---------- 右侧主控台：车门键 + 换挡巡航 + 油门刹车 ---------- */
+.door-panel {
+  display: flex;
+  margin: 0 -4px 8px;
+}
+
+.door-btn {
+  flex: 1;
+  margin: 0 4px;
+  height: 92px;
+  border-radius: 13px;
+  padding: 7px 8px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #273244 0%, #18202c 100%);
+  border: 2px solid #42526b;
+  box-shadow: 0 4px 0 #090c11, inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 0.08s ease;
+}
+
+.door-btn:active {
+  transform: translateY(2px);
+}
+
+.door-top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.door-lamp {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #475569;
+  margin-right: 6px;
+}
+
+.door-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f1f5f9;
+}
+
+.door-graphic {
+  width: 58px;
+  height: 28px;
+  border: 2px solid #64748b;
+  border-radius: 5px;
+  background: #0d131d;
+  position: relative;
+  overflow: hidden;
+}
+
+.dg-leaf {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 24px;
+  background: #94a3b8;
+  border-radius: 2px;
+  transition: transform 0.4s ease, background 0.2s ease;
+}
+
+.dg-l { left: 2px; }
+.dg-r { right: 2px; }
+
+.door-status {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+/* 前门开启态（经典北京公交亮绿色） */
+.door-front.open {
+  background: linear-gradient(180deg, #15803d 0%, #14532d 100%);
+  border-color: #4ade80;
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.4), 0 4px 0 #0a2a16;
+}
+.door-front.open .door-lamp { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+.door-front.open .door-status { color: #dcfce7; }
+.door-front.open .dg-leaf { background: #4ade80; }
+.door-front.open .dg-l { transform: translateX(-18px); }
+.door-front.open .dg-r { transform: translateX(18px); }
+
+/* 后门开启态（经典北京公交亮红橙色） */
+.door-rear.open {
+  background: linear-gradient(180deg, #c2410c 0%, #7c2d12 100%);
+  border-color: #fb923c;
+  box-shadow: 0 0 16px rgba(249, 115, 22, 0.42), 0 4px 0 #3d1507;
+}
+.door-rear.open .door-lamp { background: #fb923c; box-shadow: 0 0 8px #fb923c; }
+.door-rear.open .door-status { color: #ffedd5; }
+.door-rear.open .dg-leaf { background: #fb923c; }
+.door-rear.open .dg-l { transform: translateX(-18px); }
+.door-rear.open .dg-r { transform: translateX(18px); }
+
+/* 未关门提示闪烁 */
+.door-btn.warn-flash {
+  border-color: #facc15 !important;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.85) !important;
+}
+
+/* 换挡与巡航行 */
+.gear-cruise-row {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 8px;
+  height: 50px;
+}
+
+.gear-buttons {
+  display: flex;
+  flex: 1.45;
+  background: #0e131b;
+  border: 1.5px solid #2d384b;
+  border-radius: 10px;
+  padding: 3px;
+  margin-right: 7px;
+}
+
+.gear-btn {
+  flex: 1;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #94a3b8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.gear-btn small {
+  font-size: 9.5px;
+  font-weight: 600;
+  margin-top: 1px;
+}
+
+.gear-btn.active[data-gear="D"] {
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.45);
+}
+
+.gear-btn.active[data-gear="N"] {
+  background: linear-gradient(180deg, #475569 0%, #334155 100%);
+  color: #ffffff;
+}
+
+.gear-btn.active[data-gear="R"] {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+}
+
+.cruise-btn {
+  flex: 1;
+  border-radius: 10px;
+  position: relative;
+  background: linear-gradient(180deg, #273244 0%, #19212d 100%);
+  border: 1.5px solid #41516b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  padding: 0 6px;
+  box-shadow: 0 3px 0 #090c11;
+}
+
+.cruise-btn .cr-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #475569;
+  margin-right: 6px;
+}
+
+.cruise-btn.active {
+  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45), 0 3px 0 #082f49;
+}
+
+.cruise-btn.active .cr-dot {
+  background: #bae6fd;
+  box-shadow: 0 0 8px #ffffff;
+}
+
+/* 大油门 / 刹车踏板 */
+.pedals-row {
+  flex: 1;
+  display: flex;
+  margin: 0 -4px;
+}
+
+.pedal-btn {
+  flex: 1;
+  margin: 0 4px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 8px 6px;
+  touch-action: none;
+  transition: transform 0.08s ease;
+}
+
+.pedal-grip {
+  width: 66%;
+  height: 14px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.25) 0px,
+    rgba(255, 255, 255, 0.25) 6px,
+    rgba(0, 0, 0, 0.25) 6px,
+    rgba(0, 0, 0, 0.25) 11px
+  );
+}
+
+.pedal-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.pedal-sub {
+  font-size: 11px;
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.pedal-brake {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border: 2px solid #f87171;
+  box-shadow: 0 5px 0 #450a0a, inset 0 2px 0 rgba(255, 255, 255, 0.22);
+}
+
+.pedal-brake:active,
+.pedal-brake.pressed {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #450a0a;
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+}
+
+.pedal-brake.pulse-stop {
+  border-color: #fde047;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.7), 0 5px 0 #450a0a;
+}
+
+.pedal-gas {
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  border: 2px solid #4ade80;
+  box-shadow: 0 5px 0 #052e16, inset 0 2px 0 rgba(255, 255, 255, 0.22);
+}
+
+.pedal-gas:active,
+.pedal-gas.pressed {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #052e16;
+  background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+}
+
+/* ==================== 电脑端键帽徽章（可一键隐藏，平板默认隐藏） ==================== */
+.kbd-tag {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: rgba(8, 12, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #f8fafc;
+  pointer-events: none;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  z-index: 4;
+}
+
+.kbd-tag.kbd-pedal {
+  top: 5px;
+  right: 6px;
+  font-size: 10.5px;
+  padding: 2px 6px;
+  background: rgba(10, 14, 22, 0.62);
+}
+
+.kbd-tag.kbd-ic {
+  top: -7px;
+  right: -5px;
+  background: #0f172a;
+  border-color: #fde047;
+  color: #fde047;
+  font-size: 10.5px;
+  padding: 2px 5px;
+}
+
+.kbd-chip.active {
+  background: #1d4ed8;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+body.hide-kbd .kbd-tag {
+  display: none;
+}
+
+/* ==================== 站点选择与换向弹窗 ==================== */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 800;
+  background: rgba(5, 9, 16, 0.80);
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 780px;
+  max-height: 86%;
+  background: #141c29;
+  border: 2px solid #334563;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: #1a2436;
+  border-bottom: 1px solid #2c3c55;
+}
+
+.modal-header h3 {
+  font-size: 17px;
+  color: #f8fafc;
+}
+
+.modal-header p {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 3px;
+}
+
+.modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #273449;
+  color: #e2e8f0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.modal-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  background: #111824;
+  border-bottom: 1px solid #243247;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #0d9468 0%, #047857 100%);
+  border: 1px solid #34d399;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 9px;
+  margin-right: 12px;
+}
+
+.btn-secondary {
+  background: #273549;
+  border: 1px solid #475c7a;
+  color: #f1f5f9;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 10px;
+}
+
+.modal-hint {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-right: 6px;
+}
+
+.quick-landmarks {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  width: 100%;
+}
+
+.quick-landmark-btn {
+  background: #1d2d44;
+  border: 1px solid #3b82f6;
+  color: #e0f2fe;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 99px;
+  margin: 3px 6px 3px 0;
+}
+
+.quick-landmark-btn:active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.station-list-grid {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+
+.station-pill {
+  width: calc(25% - 8px);
+  margin: 4px;
+  padding: 9px 8px;
+  border-radius: 10px;
+  background: #1c2738;
+  border: 1px solid #30415c;
+  text-align: left;
+  color: #e2e8f0;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+}
+
+.station-pill:active {
+  background: #2a3a54;
+}
+
+.station-pill.current {
+  background: #0d4b37;
+  border-color: #34d399;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.st-idx {
+  display: inline-block;
+  min-width: 22px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 11px;
+  color: #94a3b8;
+  margin-right: 6px;
+}
+
+.station-pill.current .st-idx {
+  background: #10b981;
+  color: #052e16;
+  font-weight: 800;
+}
+
+.st-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-footer {
+  padding: 10px 18px;
+  background: #0f1621;
+  border-top: 1px solid #243247;
+  font-size: 11.5px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+/* ==================== iPad mini 2 (1024×768) 及紧凑横屏优化 ==================== */
+@media screen and (max-height: 780px), screen and (max-width: 1080px) {
+  .overhead-bar {
+    height: 54px;
+    padding: 3px 8px;
+  }
+
+  .top-chip {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .led-main-text {
+    font-size: 13.5px;
+  }
+
+  .interior-mirror-wrap {
+    width: 124px;
+    height: 44px;
+  }
+
+  .dashboard {
+    height: 298px;
+    padding: 6px 8px 8px;
+  }
+
+  .ann-btn {
+    height: 40px;
+    font-size: 12px;
+  }
+
+  .wheel-container,
+  .steering-wheel {
+    width: 174px;
+    height: 174px;
+  }
+
+  .wheel-horn-hub {
+    width: 60px;
+    height: 60px;
+    margin-left: -30px;
+    margin-top: -30px;
+  }
+
+  .steer-assist-btn {
+    width: 48px;
+    height: 82px;
+  }
+
+  .door-btn {
+    height: 82px;
+    padding: 6px;
+  }
+
+  .gear-cruise-row {
+    height: 44px;
+  }
+
+  .pedal-title {
+    font-size: 14.5px;
+  }
+
+  .ic-card-reader {
+    right: 156px;
+    width: 88px;
+  }
+
+  .station-pill {
+    width: calc(33.333% - 8px);
+  }
+}
+
+@media screen and (max-height: 640px) {
+  .dashboard {
+    height: 268px;
+  }
+  .wheel-container,
+  .steering-wheel {
+    width: 146px;
+    height: 146px;
+  }
+  .ann-btn {
+    height: 34px;
+  }
+  .door-btn {
+    height: 72px;
+  }
+  .speed-num {
+    font-size: 26px;
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#d92626"/>
+  <rect x="5" y="5" width="54" height="54" rx="10" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-opacity="0.85"/>
+  <text x="32" y="29" text-anchor="middle" font-family="-apple-system,PingFang SC,sans-serif" font-size="16" font-weight="900" fill="#ffffff">兴15</text>
+  <rect x="14" y="36" width="36" height="14" rx="4" fill="#0d9468"/>
+  <text x="32" y="47" text-anchor="middle" font-family="-apple-system,PingFang SC,sans-serif" font-size="10" font-weight="800" fill="#ffffff">北京公交</text>
+</svg>
